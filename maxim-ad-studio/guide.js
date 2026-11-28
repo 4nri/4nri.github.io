@@ -7,15 +7,27 @@ const stageGuides = [
  ['Собери эскиз','Расположим части листовки так, чтобы можно было быстро понять предложение и найти следующий шаг. Эскиз легко переделать до работы в редакторе.','Сначала размести главную мысль. Потом положи рядом сведения, которые читатель использует вместе. Проверь порядок глазами гостя.'],
  ['Перенеси эскиз в Supa','Превратим черновик в листовку, которую можно показать зрителю. По его ответу ты поймёшь, что стоит доработать.','Начни с пустого макета. Перенеси заголовок и блоки, добавь свой знак. Посмотри на скачанный PNG, покажи его зрителю и сохрани правку отдельной версией.']
 ];
-function stageGuide(stage, guided) {
+const stageWalkthroughs = [
+ {goal:'Выбери одну главную мысль из письма заказчика.',show:['Читаю: «Ждём третьеклассников на запуск самолётов. Возьмите лист бумаги».','Вижу «третьеклассников» — знаю, к кому обращаюсь. «Запуск» — ради чего дети придут. «Возьмите» — что им сделать.','Могу пересказать письмо другу одним предложением: «Приходи запускать самолёт и захвати бумагу».'],check:'Сможешь пересказать свой заказ одним предложением: кого зовут, зачем и что нужно сделать?'},
+ {goal:'Выбери, на что читатель посмотрит первым.',show:['Мне сообщили: запуск перенесли в зал. Что случится, если ребята пропустят эту новость?','Они придут на улицу. Поэтому «Сегодня в зале» я пишу крупнее самолёта и времени.','Отхожу на шаг. Если вижу только самолёт, уменьшаю картинку или увеличиваю главную строку.'],check:'Какую одну вещь должен запомнить человек, который пройдёт мимо твоей листовки?'},
+ {goal:'Придумай имя, которым клуб представится, и фразу, которой позовёт друга.',show:['Представляю занятие и собираю слова: «лист», «сгиб», «крыло», «полёт».','Пробую имя в речи: «Мы из клуба Бумажное крыло». По названию уже можно представить самолёт.','Для слогана беру действие «сложи» и результат «полетит». Произношу: «Сложи — и в полёт!»'],check:'Попроси друга назвать клуб, а потом сказать, что ему предлагают попробовать. Какие слова помогли?'},
+ {goal:'Нарисуй знак, который друг узнает даже маленьким.',show:['Представляю самолёт: нос, крыло, окна. Что я нарисую за три движения?','Оставляю острый нос и крыло. Рисую силуэт одним цветом.','Уменьшаю знак до размера ногтя. Если он похож на стрелку, меняю крыло и смотрю снова.'],check:'Закрой название. Какой предмет зритель увидел в твоём маленьком знаке?'},
+ {goal:'Сделай черновик, по которому читатель найдёт и предложение, и следующий шаг.',show:['На бумаге отмечаю три места: куда зовём, что произойдёт и как попасть.','Для записи нужны два ответа: к кому идти и где его найти. Ставлю «у учителя» и «кабинет 12» рядом.','Провожу пальцем по эскизу как гость: сначала замечаю событие, потом нахожу запись.'],check:'Можно ли найти всё, что нужно для следующего шага, одним взглядом?'},
+ {goal:'Собери листовку в редакторе и проверь скачанный файл.',show:['Открываю чистый макет. Переношу из своего эскиза главную строку, подробности и контакты.','Добавляю рисунок и знак. Скачиваю PNG и открываю его как обычную картинку.','Показываю зрителю. Если он понял тему, но спрашивает «Куда идти?», укрупняю адрес и сохраняю вторую версию.'],check:'Что зритель запомнил после просмотра PNG и какую одну правку ты сделаешь по его ответу?'}
+];
+function stageGuide(stage, guided, initialPage=0) {
  const root=document.getElementById('stage-guide');
  root.replaceChildren();root.open=guided;
  const [title,why,how]=stageGuides[stage];
  function add(parent,tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
  add(root,'summary','Разбор с Мини-Максимом · '+title);
  const box=add(root,'div','','guide-inner');
- add(box,'h3','Что делаем и зачем');add(box,'p',why);
- add(box,'h3','Как это сделать');add(box,'p',how);
+ const lesson=stageWalkthroughs[stage];
+ const progress=add(box,'small');progress.setAttribute('aria-live','polite');
+ const intro=add(box,'section');add(intro,'h3','Что мы сделаем?');add(intro,'p',lesson.goal);add(intro,'h3','Зачем это читателю?');add(intro,'p',why);
+ const model=add(box,'section');add(model,'h3','Смотри, как я решаю');add(model,'p',how);
+ let modelStep=0;const thought=add(model,'blockquote',lesson.show[0],'note');thought.setAttribute('aria-live','polite');
+ const reveal=control(model,'Показать следующий шаг →',()=>{modelStep++;thought.textContent=lesson.show[modelStep];if(modelStep===lesson.show.length-1)reveal.hidden=true;});
  const area=add(box,'div','','guide-demo');
  const feedback=add(box,'p','','guide-feedback');feedback.setAttribute('role','status');
  function control(parent,label,fn){const b=add(parent,'button',label);b.type='button';b.onclick=fn;return b}
@@ -61,5 +73,16 @@ function stageGuide(stage, guided) {
   ];
   function paint(){group.replaceChildren();rounds[n][0].forEach((v,i)=>control(group,v,()=>{if(i!==rounds[n][2]){result(rounds[n][1]);return}if(n===0){add(card,'strong','Запусти самолётик!');add(card,'small','Запись у учителя · кабинет 12');prompt.textContent='Что добавим из своей работы?'}if(n===1){add(card,'span','✈');prompt.textContent='Как проверить экспорт?'}if(n===2)prompt.textContent='Зритель сказал: «Хочу прийти, но куда?» Что поправишь?';if(n===3){card.querySelector('small').className='address-fix';prompt.textContent='Вторая версия готова'}n++;if(n===4){group.hidden=true;result('Теперь запись и кабинет легко прочитать. В Supa сохрани обе версии, чтобы сравнить результат правки.')}else{result('Посмотри, что изменилось, и выбери следующий шаг.');paint()}}))}paint();
  }
- const foot=add(box,'div','','guide-controls');control(foot,'Попробовать заново',()=>stageGuide(stage,true));control(foot,'Перейти к своему заданию ↓',()=>{root.open=false;const target=document.getElementById('body');target.tabIndex=-1;target.focus();target.scrollIntoView({block:'start'})})
+ const review=add(box,'section');add(review,'h3','Как поймёшь, что получилось?');add(review,'p',lesson.check);
+ const foot=add(box,'div','','guide-controls');
+ let page=initialPage;
+ const back=control(foot,'← Назад',()=>display(page-1,true));
+ const forward=control(foot,'',()=>display(page+1,true));
+ const reset=control(foot,'Повторить опыт',()=>stageGuide(stage,true,2));
+ const apply=control(foot,'Попробовать на своём заказе ↓',()=>{root.open=false;const target=document.getElementById('body');target.tabIndex=-1;target.focus();target.scrollIntoView({block:'start'})});
+ function display(n,focus=false){page=n;progress.textContent=['1 из 4 · Цель','2 из 4 · Пример','3 из 4 · Твоя попытка','4 из 4 · Самопроверка'][n];
+ [intro,model,area,review].forEach((el,i)=>el.hidden=i!==n);feedback.hidden=n!==2;reset.hidden=n!==2;apply.hidden=n!==3;back.hidden=n===0;forward.hidden=n===3;
+ forward.textContent=['Покажи на примере →','Попробовать самому →','Как проверить себя? →',''][n];
+ if(focus){progress.tabIndex=-1;progress.focus();}}
+ display(page);
 }

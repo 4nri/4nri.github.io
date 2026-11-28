@@ -63,4 +63,6 @@ $('next').onclick=async()=>{const s=state();let msg='';const has=(...keys)=>keys
  if(step===4){if(!has('top','mid','bottom')||s.big==null)msg='Заполни три блока и выбери главный.';else if(s.checked!==JSON.stringify([['top','mid','bottom'].map(k=>s[k]).join(' '),s.big]))msg='Проверь текущий эскиз и сверь факты с заказом.';else if(!has('edit'))msg='Запиши результат проверки. Если ничего не менял, объясни почему.';else if(s.revised)s.badge=true}
  if(step===5){const current=revision;try{const files=await Promise.all(['v1','v2'].map(k=>fileOp(job+k)));if(files.some(b=>!b))msg='Сохрани обе версии PNG.'}catch{msg='Сохранение PNG недоступно в этом браузере.'}if(current!==revision)return;if(!msg&&!has('reflection'))msg='Добавь вывод после показа зрителю.';if(!msg&&[0,1,2,3,4].some(i=>!s['done'+i]))msg='Заверши оставшиеся этапы заказа. Галочки наверху покажут, какие уже готовы.'}
  if(msg){say(msg);return}s['done'+step]=true;save();if(step===5){render();say('Заказ готов! Обе версии в портфолио.'+(s.badge?' Ты заработал значок «Редактор» за исправление эскиза.':''));return}step++;render();$('lessonBox').scrollIntoView()};
-step=state().stage||0;render();
+const requestedStage = new URLSearchParams(location.search).get('stage');
+step = /^[1-6]$/.test(requestedStage||'') ? Number(requestedStage)-1 : state().stage||0;
+render();
