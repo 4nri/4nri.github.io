@@ -58,6 +58,10 @@ function render(){
 el('case').onchange=()=>{data.current=Number(el('case').value);persist();render()};
 el('test').onclick=()=>{
   const d=draft();const missing=d.order.filter(r=>!d.texts[r].trim());
+  const full=d.texts.join(' '), race=el('case').value==='2';
+  if(!missing.length && race && (!/14[:.]00/.test(full)||!/13[:.]40/.test(full)||(/12[:.]00/.test(d.texts[d.focus])&&!/14[:.]00/.test(d.texts[d.focus])))){
+    el('coach-face').src='mascot/think.webp';el('feedback').textContent='Сверь выделенную строку с заказом: когда теперь старт и к какому времени нужно подойти к судье?';return
+  }
   el('coach-face').src=missing.length?'mascot/think.webp':'mascot/happy.webp';
   el('feedback').textContent=missing.length?'Допиши блоки: '+missing.map(r=>roles[r]).join(', ')+'.':'Первым в глаза бросается «'+d.texts[d.focus]+'». Покажи эскиз кому-нибудь на пять секунд. '+current().verify+' Если ответ удивил тебя, попробуй другое расположение или размер.';
 };

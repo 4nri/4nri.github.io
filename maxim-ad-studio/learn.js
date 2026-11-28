@@ -34,12 +34,15 @@ function creative(i){
  ['idea','А теперь позови друга на радио одной короткой фразой.'],
  ['reason','Прочитай вслух. Что слушатель представит, услышав твою фразу?']
  ];
+ lines.splice(3,0,['alternative',isName?'Попробуй другое имя: придумай студии прозвище.':'Попробуй вторую фразу: что почувствует слушатель?']);
  for(const [k,label] of lines){const l=add('label',label),f=add('input','');f.id='creative-'+k;l.htmlFor=f.id;f.type='text';f.maxLength=180;f.value=draft[k]||'';f.oninput=()=>{draft[k]=f.value;store();by('next').hidden=true;msg.textContent=''}}
+ const pick=add('select','');pick.setAttribute('aria-label','Какой вариант положить в коллекцию?');pick.add(new Option('Мой первый вариант','idea'));pick.add(new Option('Мой второй вариант','alternative'));pick.value=draft.pick||'idea';pick.onchange=()=>{draft.pick=pick.value;store();by('next').hidden=true;msg.textContent=''};
  const hint=add('details',''),title=document.createElement('summary'),tip=document.createElement('p');title.textContent='Застрял? Мини-Максим даст подсказку';tip.textContent=isName?'Оглянись в воображаемой студии: что стоит на столе? Потом закрой глаза: что доносится из наушников? Замени половинку одного слова и послушай, как звучит.':'Вообрази, что друг уже у микрофона. Что бы ты сказал ему перед записью? Убери одно слово и проверь, остался ли смысл.';hint.append(title,tip);
  const btn=add('button','Положить идею в коллекцию'),msg=add('p','');msg.setAttribute('role','status');
  function award(){const missing=lines.find(([k])=>!(draft[k]||'').trim());if(missing){msg.textContent='Остался шаг: '+missing[1];by('creative-'+missing[0]).focus();return}
- progress[i]=true;try{localStorage.setItem('maxim-school-v1',JSON.stringify(progress))}catch{}draft.saved=draft.idea;store();msg.textContent='★ '+(isName?'Ловец имён':'Мастер фразы')+' · В твоей коллекции: «'+draft.saved+'».';
+ if(draft.idea.trim().toLowerCase()===draft.alternative.trim().toLowerCase()){msg.textContent='Попробуй другой образ или другое действие для второго варианта.';return}
+ progress[i]=true;try{localStorage.setItem('maxim-school-v1',JSON.stringify(progress))}catch{}draft.saved=draft[pick.value];store();msg.textContent='★ '+(isName?'Ловец имён':'Мастер фразы')+' · В твоей коллекции: «'+draft.saved+'».';
  by('face').src='mascot/happy.webp';by('next').hidden=false;tabs()}
  btn.onclick=award;
- if(draft.saved && draft.saved===draft.idea && lines.every(([k])=>draft[k]?.trim())){msg.textContent='★ Твоя сохранённая идея: «'+draft.saved+'»';by('next').hidden=false}
+ if(draft.saved && draft.saved===draft[pick.value] && lines.every(([k])=>draft[k]?.trim())){msg.textContent='★ Твоя сохранённая идея: «'+draft.saved+'»';by('next').hidden=false}
 }
