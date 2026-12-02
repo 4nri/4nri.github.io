@@ -8,7 +8,8 @@ const briefDisclaimer = document.getElementById('brief-disclaimer');
 let currentBrief;
 
 function showBrief() {
-  currentBrief = briefArticles.find(brief => '#' + brief.id === location.hash) ?? briefArticles[0];
+  const requestedHash = location.hash === '#shelter' ? '#toy-repair' : location.hash;
+  currentBrief = briefArticles.find(brief => '#' + brief.id === requestedHash) ?? briefArticles[0];
 
   for (const brief of briefArticles) {
     brief.hidden = brief !== currentBrief;
